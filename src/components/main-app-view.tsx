@@ -14,6 +14,7 @@ import CallPanel from "@/components/panels/call-panel";
 import { UserProfile } from "@/lib/types";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import ProfilePanel from "./panels/profile-panel";
+import { motion, AnimatePresence } from "framer-motion";
 
 export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked" | "call" | "profile";
 
@@ -53,26 +54,48 @@ export default function MainAppView() {
   }
 
   const renderPanel = () => {
-    switch (activePanel) {
-      case "home":
-        return <HomePanel openChat={openChat} />;
-      case "notifications":
-        return <NotificationsPanel />;
-      case "calls":
-        return <CallsPanel />;
-      case "menu":
-        return <MenuPanel setActivePanel={navigateToPanel} />;
-      case "chat":
-        return <ChatPanel peerUser={chatPeer!} backToHome={backToHome} openCall={openCall} />;
-      case "blocked":
-        return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
-      case "call":
-        return <CallPanel peerUser={callPeer!} backToChat={() => openChat(callPeer!)} callType={callType} />;
-      case "profile":
-        return <ProfilePanel backToMenu={() => navigateToPanel('menu')} />;
-      default:
-        return <HomePanel openChat={openChat} />;
-    }
+    const panelVariants = {
+      initial: { opacity: 0, x: -10 },
+      animate: { opacity: 1, x: 0 },
+      exit: { opacity: 0, x: 10 },
+    };
+
+    return (
+        <AnimatePresence mode="wait">
+            <motion.div
+                key={activePanel}
+                variants={panelVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={{ duration: 0.2 }}
+                className="h-full"
+            >
+                {(() => {
+                    switch (activePanel) {
+                        case "home":
+                          return <HomePanel openChat={openChat} />;
+                        case "notifications":
+                          return <NotificationsPanel />;
+                        case "calls":
+                          return <CallsPanel />;
+                        case "menu":
+                          return <MenuPanel setActivePanel={navigateToPanel} />;
+                        case "chat":
+                          return <ChatPanel peerUser={chatPeer!} backToHome={backToHome} openCall={openCall} />;
+                        case "blocked":
+                          return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
+                        case "call":
+                          return <CallPanel peerUser={callPeer!} backToChat={() => openChat(callPeer!)} callType={callType} />;
+                        case "profile":
+                          return <ProfilePanel backToMenu={() => navigateToPanel('menu')} />;
+                        default:
+                          return <HomePanel openChat={openChat} />;
+                    }
+                })()}
+            </motion.div>
+        </AnimatePresence>
+    )
   };
   
   if (isDesktop) {

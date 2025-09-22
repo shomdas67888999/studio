@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { motion } from "framer-motion";
 
 type ChatPanelProps = {
   peerUser: UserProfile;
@@ -120,9 +121,15 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
             <div className="flex-grow p-4 overflow-y-auto">
                 <div className="flex flex-col gap-3">
                     {messages.map((msg, index) => (
-                        <div key={index} className={`p-3 rounded-lg max-w-[70%] ${msg.sender === user?.uid ? 'bg-primary text-primary-foreground self-end rounded-br-sm' : 'bg-secondary self-start rounded-bl-sm'}`}>
+                        <motion.div
+                            key={index}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className={`p-3 rounded-lg max-w-[70%] ${msg.sender === user?.uid ? 'bg-primary text-primary-foreground self-end rounded-br-sm' : 'bg-secondary self-start rounded-bl-sm'}`}
+                        >
                            {msg.text}
-                        </div>
+                        </motion.div>
                     ))}
                     <div ref={messagesEndRef} />
                 </div>

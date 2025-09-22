@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { Check, X, UserPlus, Mail, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import StatsCard from "../stats-card";
+import { motion } from "framer-motion";
 
 type FriendRequestWithId = FriendRequest & { uid: string };
 
@@ -102,8 +103,14 @@ export default function NotificationsPanel() {
       ) : (
         <div className="flex flex-col gap-2">
             <h3 className="text-lg font-semibold">Friend Requests</h3>
-            {requests.map((req) => (
-                <div key={req.from} className="flex items-center p-3 rounded-lg bg-secondary gap-3">
+            {requests.map((req, index) => (
+                <motion.div 
+                    key={req.from} 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="flex items-center p-3 rounded-lg bg-secondary gap-3"
+                >
                     <span className="text-2xl">{req.fromEmoji}</span>
                     <div className="flex-grow">
                         <p><span className="font-bold">{req.fromName}</span> sent you a friend request.</p>
@@ -112,7 +119,7 @@ export default function NotificationsPanel() {
                         <Button size="icon" variant="ghost" className="bg-green-500/20 hover:bg-green-500/40 text-green-500" onClick={() => handleRequest(req, true)}><Check className="w-5 h-5"/></Button>
                         <Button size="icon" variant="ghost" className="bg-red-500/20 hover:bg-red-500/40 text-red-500" onClick={() => handleRequest(req, false)}><X className="w-5 h-5"/></Button>
                     </div>
-                </div>
+                </motion.div>
             ))}
         </div>
       )}
