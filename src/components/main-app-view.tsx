@@ -1,0 +1,64 @@
+"use client";
+
+import { useState } from "react";
+import AppHeader from "@/components/app-header";
+import AppFooter from "@/components/app-footer";
+
+import HomePanel from "@/components/panels/home-panel";
+import NotificationsPanel from "@/components/panels/notifications-panel";
+import CallsPanel from "@/components/panels/calls-panel";
+import MenuPanel from "@/components/panels/menu-panel";
+import ChatPanel from "@/components/panels/chat-panel";
+import BlockedUsersPanel from "@/components/panels/blocked-users-panel";
+import { UserProfile } from "@/lib/types";
+
+export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked";
+
+export default function MainAppView() {
+  const [activePanel, setActivePanel] = useState<Panel>("home");
+  const [chatPeer, setChatPeer] = useState<UserProfile | null>(null);
+
+  const navigateToPanel = (panel: Panel) => {
+    if (panel !== 'chat') {
+        setChatPeer(null); 
+    }
+    setActivePanel(panel);
+  };
+
+  const openChat = (peer: UserProfile) => {
+    setChatPeer(peer);
+    setActivePanel("chat");
+  };
+
+  const renderPanel = () => {
+    switch (activePanel) {
+      case "home":
+        return <HomePanel openChat={openChat} />;
+      case "notifications":
+        return <NotificationsPanel />;
+      case "calls":
+        return <CallsPanel />;
+      case "menu":
+        return <MenuPanel setActivePanel={navigateToPanel} />;
+      case "chat":
+        return <ChatPanel peerUser={chatPeer!} backToHome={() => navigateToPanel('home')} />;
+      case "blocked":
+        return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
+      default:
+        return <HomePanel openChat={openChat} />;
+    }
+  };
+
+  const showFooter = activePanel !== "chat" && activePanel !== "blocked";
+  const showHeader = showFooter;
+
+  return (
+    <div className="flex flex-col h-full">
+      {showHeader && <AppHeader setActivePanel={navigateToPanel} />}
+      <div className="flex-grow overflow-y-auto bg-background">
+        {renderPanel()}
+      </div>
+      {showFooter && <AppFooter activePanel={activePanel} setActivePanel={navigateToPanel} />}
+    </div>
+  );
+}
