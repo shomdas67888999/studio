@@ -6,6 +6,7 @@ import { auth } from "@/lib/firebase";
 import { Panel } from "../main-app-view";
 import ThemeToggle from "../theme-toggle";
 import { ChevronRight, LogOut, Moon, Sun, User, UserX } from "lucide-react";
+import { useTheme } from "../theme-provider";
 
 type MenuPanelProps = {
   setActivePanel: (panel: Panel) => void;
@@ -22,6 +23,7 @@ const MenuItem = ({ icon, text, onClick, hasChevron = false, isDestructive = fal
 
 export default function MenuPanel({ setActivePanel }: MenuPanelProps) {
     const { userProfile } = useAuth();
+    const { theme } = useTheme();
     
     const handleLogout = () => {
         auth.signOut();
@@ -45,7 +47,7 @@ export default function MenuPanel({ setActivePanel }: MenuPanelProps) {
                 
                 <div className="flex items-center justify-between px-4 py-2 h-14">
                     <div className="flex items-center">
-                        { useTheme().theme === 'dark' ? <Moon className="mr-4" /> : <Sun className="mr-4" /> }
+                        { theme === 'dark' ? <Moon className="mr-4" /> : <Sun className="mr-4" /> }
                         <span>Theme</span>
                     </div>
                     <ThemeToggle />
