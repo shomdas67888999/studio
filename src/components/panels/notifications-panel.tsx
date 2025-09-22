@@ -62,32 +62,20 @@ export default function NotificationsPanel() {
   const handleRequest = async (request: FriendRequestWithId, accept: boolean) => {
     if (!user || !userProfile) return;
 
-    const { uid: fromUid } = request;
+    const { from: fromUid, fromName } = request;
     const requestRef = ref(db, `friend_requests/${user.uid}/${fromUid}`);
     const sentRequestRef = ref(db, `sent_friend_requests/${fromUid}/${user.uid}`);
     
     try {
         if (accept) {
-            const senderProfileSnap = await get(ref(db, `users/${fromUid}`));
-            if (!senderProfileSnap.exists()) {
-                toast({ variant: 'destructive', title: 'Could not find user' });
-                await remove(requestRef);
-                await remove(sentRequestRef);
-                return;
-            }
-            const senderProfile = senderProfileSnap.val();
-            
             // Add to each other's contacts
-            const userContactRef = ref(db, `contacts/${user.uid}/${fromUid}`);
-            await set(userContactRef, true);
-
-            const senderContactRef = ref(db, `contacts/${fromUid}/${user.uid}`);
-            await set(senderContactRef, true);
+            await set(ref(db, `contacts/${user.uid}/${fromUid}`), true);
+            await set(ref(db, `contacts/${fromUid}/${user.uid}`), true);
             
-            toast({ title: `You and ${senderProfile.name} are now friends!`});
+            toast({ title: `You and ${fromName} are now friends!`});
         }
         
-        // Remove the request
+        // Remove the request for both users
         await remove(requestRef);
         await remove(sentRequestRef);
 
@@ -115,7 +103,7 @@ export default function NotificationsPanel() {
         <div className="flex flex-col gap-2">
             <h3 className="text-lg font-semibold">Friend Requests</h3>
             {requests.map((req) => (
-                <div key={req.uid} className="flex items-center p-3 rounded-lg bg-secondary gap-3">
+                <div key={req.from} className="flex items-center p-3 rounded-lg bg-secondary gap-3">
                     <span className="text-2xl">{req.fromEmoji}</span>
                     <div className="flex-grow">
                         <p><span className="font-bold">{req.fromName}</span> sent you a friend request.</p>

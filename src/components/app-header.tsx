@@ -100,7 +100,10 @@ const AddFriendDialog = () => {
         
         // Add to sender's sent requests
         const sentRequestRef = ref(db, `sent_friend_requests/${user.uid}/${searchedUser.uid}`);
-        await set(sentRequestRef, true);
+        await set(sentRequestRef, {
+            to: searchedUser.uid,
+            status: 'pending'
+        });
 
         toast({ title: 'Friend request sent!' });
         setRequestSent(true);
