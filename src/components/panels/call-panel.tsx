@@ -119,7 +119,7 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
                         <AlertTitle>Media Access Required</AlertTitle>
                         <AlertDescription>
                             Please allow camera and microphone access to use this feature.
-                        </Description>
+                        </AlertDescription>
                     </Alert>
                 )}
             </div>
