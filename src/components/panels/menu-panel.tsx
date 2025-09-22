@@ -42,7 +42,7 @@ export default function MenuPanel({ setActivePanel }: MenuPanelProps) {
             </div>
             
             <div className="flex flex-col gap-1">
-                <MenuItem icon={<User className="mr-4"/>} text="My Profile" onClick={() => alert("Profile view not implemented")} hasChevron />
+                <MenuItem icon={<User className="mr-4"/>} text="My Profile" onClick={() => setActivePanel('profile')} hasChevron />
                 <MenuItem icon={<UserX className="mr-4"/>} text="Blocked Users" onClick={() => setActivePanel('blocked')} hasChevron />
                 
                 <div className="flex items-center justify-between px-4 py-2 h-14">

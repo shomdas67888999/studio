@@ -13,8 +13,9 @@ import BlockedUsersPanel from "@/components/panels/blocked-users-panel";
 import CallPanel from "@/components/panels/call-panel";
 import { UserProfile } from "@/lib/types";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import ProfilePanel from "./panels/profile-panel";
 
-export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked" | "call";
+export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked" | "call" | "profile";
 
 export type CallType = 'video' | 'voice';
 
@@ -67,6 +68,8 @@ export default function MainAppView() {
         return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
       case "call":
         return <CallPanel peerUser={callPeer!} backToChat={() => openChat(callPeer!)} callType={callType} />;
+      case "profile":
+        return <ProfilePanel backToMenu={() => navigateToPanel('menu')} />;
       default:
         return <HomePanel openChat={openChat} />;
     }
@@ -94,7 +97,7 @@ export default function MainAppView() {
     )
   }
 
-  const showFooter = activePanel !== "chat" && activePanel !== "blocked" && activePanel !== "call";
+  const showFooter = activePanel !== "chat" && activePanel !== "blocked" && activePanel !== "call" && activePanel !== "profile";
   const showHeader = showFooter;
 
   return (
