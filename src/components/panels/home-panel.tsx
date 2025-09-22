@@ -2,8 +2,8 @@
 
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/firebase";
-import { UserProfile, Contact } from "@/lib/types";
-import { onValue, ref } from "firebase/database";
+import { UserProfile } from "@/lib/types";
+import { onValue, ref, get } from "firebase/database";
 import { useEffect, useState } from "react";
 
 type HomePanelProps = {
