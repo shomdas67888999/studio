@@ -12,6 +12,7 @@ const firebaseConfig = {
   storageBucket: "call-app-51032.firebasestorage.app",
   messagingSenderId: "435146348295",
   appId: "1:435146348295:web:b8f0ebb9dcbda7d38017a2",
+  measurementId: "G-7R0SJ0PM23"
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
