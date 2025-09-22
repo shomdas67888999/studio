@@ -62,7 +62,7 @@ export default function NotificationsPanel() {
   const handleRequest = async (request: FriendRequestWithId, accept: boolean) => {
     if (!user || !userProfile) return;
 
-    const { uid: fromUid, fromName, fromEmoji } = request;
+    const { uid: fromUid } = request;
     const requestRef = ref(db, `friend_requests/${user.uid}/${fromUid}`);
     const sentRequestRef = ref(db, `sent_friend_requests/${fromUid}/${user.uid}`);
     
@@ -79,12 +79,12 @@ export default function NotificationsPanel() {
             
             // Add to each other's contacts
             const userContactRef = ref(db, `contacts/${user.uid}/${fromUid}`);
-            await set(userContactRef, { uid: fromUid, name: fromName, emoji: fromEmoji });
+            await set(userContactRef, { uid: senderProfile.uid, name: senderProfile.name, emoji: senderProfile.emoji });
 
             const senderContactRef = ref(db, `contacts/${fromUid}/${user.uid}`);
             await set(senderContactRef, { uid: user.uid, name: userProfile.name, emoji: userProfile.emoji });
             
-            toast({ title: `You and ${fromName} are now friends!`});
+            toast({ title: `You and ${senderProfile.name} are now friends!`});
         }
         
         // Remove the request
