@@ -12,6 +12,7 @@ import ChatPanel from "@/components/panels/chat-panel";
 import BlockedUsersPanel from "@/components/panels/blocked-users-panel";
 import CallPanel from "@/components/panels/call-panel";
 import { UserProfile } from "@/lib/types";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked" | "call";
 
@@ -22,6 +23,7 @@ export default function MainAppView() {
   const [chatPeer, setChatPeer] = useState<UserProfile | null>(null);
   const [callPeer, setCallPeer] = useState<UserProfile | null>(null);
   const [callType, setCallType] = useState<CallType>('video');
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
 
   const navigateToPanel = (panel: Panel) => {
@@ -33,7 +35,9 @@ export default function MainAppView() {
 
   const openChat = (peer: UserProfile) => {
     setChatPeer(peer);
-    setActivePanel("chat");
+    if (!isDesktop) {
+        setActivePanel("chat");
+    }
   };
 
   const openCall = (peer: UserProfile, type: CallType) => {
@@ -41,6 +45,11 @@ export default function MainAppView() {
     setCallType(type);
     setActivePanel("call");
   };
+  
+  const backToHome = () => {
+    setChatPeer(null);
+    navigateToPanel('home');
+  }
 
   const renderPanel = () => {
     switch (activePanel) {
@@ -53,7 +62,7 @@ export default function MainAppView() {
       case "menu":
         return <MenuPanel setActivePanel={navigateToPanel} />;
       case "chat":
-        return <ChatPanel peerUser={chatPeer!} backToHome={() => navigateToPanel('home')} openCall={openCall} />;
+        return <ChatPanel peerUser={chatPeer!} backToHome={backToHome} openCall={openCall} />;
       case "blocked":
         return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
       case "call":
@@ -62,6 +71,28 @@ export default function MainAppView() {
         return <HomePanel openChat={openChat} />;
     }
   };
+  
+  if (isDesktop) {
+    return (
+      <div className="flex h-full">
+        <div className="w-1/3 border-r border-border flex flex-col">
+            <AppHeader setActivePanel={navigateToPanel} />
+             <div className="flex-grow overflow-y-auto bg-background">
+                <HomePanel openChat={openChat} />
+            </div>
+        </div>
+        <div className="w-2/3 flex flex-col">
+           {chatPeer ? (
+             <ChatPanel peerUser={chatPeer} backToHome={backToHome} openCall={openCall} />
+           ) : (
+             <div className="flex items-center justify-center h-full text-muted-foreground">
+                <p>Select a contact to start chatting.</p>
+            </div>
+           )}
+        </div>
+      </div>
+    )
+  }
 
   const showFooter = activePanel !== "chat" && activePanel !== "blocked" && activePanel !== "call";
   const showHeader = showFooter;

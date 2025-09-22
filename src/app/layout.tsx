@@ -25,7 +25,7 @@ export default function RootLayout({
         <ThemeProvider storageKey="vibes-theme" defaultTheme="dark">
           <AuthProvider>
             <main className="flex justify-center items-center min-h-screen overflow-hidden bg-muted/40">
-              <div id="app-container" className="relative w-full h-screen max-w-md max-h-[900px] bg-background border border-border shadow-2xl flex flex-col overflow-hidden md:rounded-2xl">
+              <div id="app-container" className="relative w-full h-screen md:max-w-6xl md:max-h-[900px] bg-background border-border md:shadow-2xl flex flex-col overflow-hidden md:rounded-2xl">
                 {children}
               </div>
             </main>

@@ -17,6 +17,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 type ChatPanelProps = {
   peerUser: UserProfile;
@@ -30,6 +31,7 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
     const [newMessage, setNewMessage] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const { toast } = useToast();
+    const isDesktop = useMediaQuery("(min-width: 768px)");
 
     useEffect(() => {
         if (!user || !peerUser) return;
@@ -94,9 +96,11 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
     return (
         <div className="flex flex-col h-full bg-background">
             <header className="flex-shrink-0 flex items-center gap-2 p-3 border-b bg-card">
-                <Button variant="ghost" size="icon" onClick={backToHome}>
-                    <ArrowLeft />
-                </Button>
+                {!isDesktop && (
+                  <Button variant="ghost" size="icon" onClick={backToHome}>
+                      <ArrowLeft />
+                  </Button>
+                )}
                 <span className="text-2xl">{peerUser.emoji}</span>
                 <strong className="flex-grow font-bold text-lg">{peerUser.name}</strong>
                 <Button variant="ghost" size="icon" onClick={() => openCall(peerUser, 'voice')}><Phone className="w-5 h-5"/></Button>
