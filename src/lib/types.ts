@@ -31,3 +31,13 @@ export type CallLog = {
     timestamp: number;
     direction: 'incoming' | 'outgoing';
 }
+
+export type Call = {
+  id: string;
+  caller: string;
+  callee: string;
+  status: 'ringing' | 'active' | 'ended' | 'rejected';
+  type: 'video' | 'voice';
+  offer?: any;
+  answer?: any;
+}

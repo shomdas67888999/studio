@@ -10,13 +10,15 @@ import CallsPanel from "@/components/panels/calls-panel";
 import MenuPanel from "@/components/panels/menu-panel";
 import ChatPanel from "@/components/panels/chat-panel";
 import BlockedUsersPanel from "@/components/panels/blocked-users-panel";
+import CallPanel from "@/components/panels/call-panel";
 import { UserProfile } from "@/lib/types";
 
-export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked";
+export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked" | "call";
 
 export default function MainAppView() {
   const [activePanel, setActivePanel] = useState<Panel>("home");
   const [chatPeer, setChatPeer] = useState<UserProfile | null>(null);
+  const [callPeer, setCallPeer] = useState<UserProfile | null>(null);
 
   const navigateToPanel = (panel: Panel) => {
     if (panel !== 'chat') {
@@ -30,6 +32,11 @@ export default function MainAppView() {
     setActivePanel("chat");
   };
 
+  const openCall = (peer: UserProfile) => {
+    setCallPeer(peer);
+    setActivePanel("call");
+  };
+
   const renderPanel = () => {
     switch (activePanel) {
       case "home":
@@ -41,15 +48,17 @@ export default function MainAppView() {
       case "menu":
         return <MenuPanel setActivePanel={navigateToPanel} />;
       case "chat":
-        return <ChatPanel peerUser={chatPeer!} backToHome={() => navigateToPanel('home')} />;
+        return <ChatPanel peerUser={chatPeer!} backToHome={() => navigateToPanel('home')} openCall={openCall} />;
       case "blocked":
         return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
+      case "call":
+        return <CallPanel peerUser={callPeer!} backToChat={() => openChat(callPeer!)} />;
       default:
         return <HomePanel openChat={openChat} />;
     }
   };
 
-  const showFooter = activePanel !== "chat" && activePanel !== "blocked";
+  const showFooter = activePanel !== "chat" && activePanel !== "blocked" && activePanel !== "call";
   const showHeader = showFooter;
 
   return (

@@ -13,9 +13,10 @@ import { useEffect, useRef, useState } from "react";
 type ChatPanelProps = {
   peerUser: UserProfile;
   backToHome: () => void;
+  openCall: (peer: UserProfile) => void;
 };
 
-export default function ChatPanel({ peerUser, backToHome }: ChatPanelProps) {
+export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelProps) {
     const { user } = useAuth();
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState("");
@@ -73,7 +74,7 @@ export default function ChatPanel({ peerUser, backToHome }: ChatPanelProps) {
                 <span className="text-2xl">{peerUser.emoji}</span>
                 <strong className="flex-grow font-bold text-lg">{peerUser.name}</strong>
                 <Button variant="ghost" size="icon"><Phone className="w-5 h-5"/></Button>
-                <Button variant="ghost" size="icon"><Video className="w-5 h-5"/></Button>
+                <Button variant="ghost" size="icon" onClick={() => openCall(peerUser)}><Video className="w-5 h-5"/></Button>
             </header>
             <div className="flex-grow p-4 overflow-y-auto">
                 <div className="flex flex-col gap-3">
