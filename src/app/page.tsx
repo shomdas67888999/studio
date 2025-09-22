@@ -10,12 +10,10 @@ export default function Home() {
   const { user, userProfile, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full gap-4 text-primary">
-        <h1 className="text-5xl font-bold" style={{ textShadow: '0 0 10px hsl(var(--primary)), 0 0 20px hsl(var(--primary))'}}>BikWave</h1>
-        <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
-    );
+    // Return null or a minimal layout instead of a loading spinner
+    // to avoid the initial loading screen. The AuthProvider will still
+    // handle the redirection once the auth state is determined.
+    return null;
   }
 
   if (!user) {
