@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { CallType } from "../main-app-view";
 import { db } from "@/lib/firebase";
 import { push, ref, serverTimestamp } from "firebase/database";
+import { cn } from "@/lib/utils";
 
 type CallPanelProps = {
   peerUser: UserProfile;
@@ -23,7 +24,8 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
   const [callDetails, setCallDetails] = useState<Call | null>(null);
 
   const [hasPermission, setHasPermission] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
   
   const [isMicOn, setMic] = useState(true);
   const [isCameraOn, setCamera] = useState(callType === 'video');
@@ -37,8 +39,8 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
         });
         setHasPermission(true);
 
-        if (callType === 'video' && videoRef.current) {
-          videoRef.current.srcObject = stream;
+        if (callType === 'video' && localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
         }
       } catch (error) {
         console.error('Error accessing media devices:', error);
@@ -85,7 +87,7 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
 
   return (
     <div className="flex flex-col h-full bg-black text-white relative">
-       <header className="absolute top-0 left-0 right-0 z-10 flex items-center gap-2 p-3 bg-gradient-to-b from-black/50 to-transparent">
+       <header className="absolute top-0 left-0 right-0 z-20 flex items-center gap-2 p-3 bg-gradient-to-b from-black/50 to-transparent">
         <Button variant="ghost" size="icon" onClick={handleEndCall}>
           <ArrowLeft />
         </Button>
@@ -95,14 +97,14 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
         </div>
       </header>
 
-      <div className="flex-grow flex items-center justify-center">
-        { showVideo && hasPermission ? (
-            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
-        ) : (
-            <div className="flex flex-col items-center gap-4">
+      {/* Remote Video */}
+      <div className="flex-grow flex items-center justify-center relative bg-black">
+         <video ref={remoteVideoRef} className="w-full h-full object-cover" autoPlay />
+         <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+            <div className="flex flex-col items-center gap-4 text-white">
                 <div className="text-8xl">{peerUser.emoji}</div>
                 <h2 className="text-3xl font-bold">{peerUser.name}</h2>
-                { !hasPermission && (
+                 { !hasPermission && (
                     <Alert variant="destructive" className="bg-red-900/50 border-red-500/50 text-white max-w-sm">
                         <AlertTitle>Media Access Required</AlertTitle>
                         <AlertDescription>
@@ -111,12 +113,24 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
                     </Alert>
                 )}
             </div>
-        )}
+         </div>
       </div>
       
-      <div className="absolute inset-0 bg-black/30"></div>
+      {/* Local Video */}
+      {showVideo && hasPermission && (
+          <video 
+            ref={localVideoRef} 
+            className={cn(
+                "absolute z-10 w-28 h-40 object-cover rounded-lg shadow-lg border-2 border-white",
+                "bottom-24 right-4 md:bottom-28 md:right-6",
+            )} 
+            autoPlay 
+            muted 
+          />
+      )}
 
-      <div className="absolute bottom-0 left-0 right-0 z-10 flex justify-center items-center p-6 bg-gradient-to-t from-black/50 to-transparent">
+
+      <div className="absolute bottom-0 left-0 right-0 z-20 flex justify-center items-center p-6 bg-gradient-to-t from-black/50 to-transparent">
         <div className="flex gap-4">
             <Button variant="secondary" size="icon" className={`w-16 h-16 rounded-full ${isMicOn ? 'bg-white/20' : 'bg-white/10'}`} onClick={() => setMic(!isMicOn)}>
                 { isMicOn ? <Mic/> : <MicOff/>}
