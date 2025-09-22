@@ -8,6 +8,8 @@ import { Call, UserProfile } from "@/lib/types";
 import { ArrowLeft, Mic, MicOff, PhoneOff, Video, VideoOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CallType } from "../main-app-view";
+import { db } from "@/lib/firebase";
+import { push, ref, serverTimestamp } from "firebase/database";
 
 type CallPanelProps = {
   peerUser: UserProfile;
@@ -51,13 +53,40 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
 
     getPermissions();
   }, [callType, toast]);
+
+  const handleEndCall = async () => {
+    if (!user) return;
+    try {
+        const callLogRef = ref(db, `call_logs/${user.uid}`);
+        await push(callLogRef, {
+            with: peerUser.uid,
+            type: callType,
+            status: 'ended', // Or 'rejected', 'missed'
+            timestamp: serverTimestamp(),
+            direction: 'outgoing', // Or 'incoming'
+        });
+
+        // Also log for the peer
+        const peerCallLogRef = ref(db, `call_logs/${peerUser.uid}`);
+         await push(peerCallLogRef, {
+            with: user.uid,
+            type: callType,
+            status: 'ended', 
+            timestamp: serverTimestamp(),
+            direction: 'incoming',
+        });
+    } catch (error: any) {
+        toast({ variant: 'destructive', title: 'Error logging call', description: error.message });
+    }
+    backToChat();
+  };
   
   const showVideo = callType === 'video' && isCameraOn;
 
   return (
     <div className="flex flex-col h-full bg-black text-white relative">
        <header className="absolute top-0 left-0 right-0 z-10 flex items-center gap-2 p-3 bg-gradient-to-b from-black/50 to-transparent">
-        <Button variant="ghost" size="icon" onClick={backToChat}>
+        <Button variant="ghost" size="icon" onClick={handleEndCall}>
           <ArrowLeft />
         </Button>
         <div className="flex-grow">
@@ -97,7 +126,7 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
                     { isCameraOn ? <Video/> : <VideoOff/>}
                 </Button>
             )}
-             <Button variant="destructive" size="icon" className="w-16 h-16 rounded-full" onClick={backToChat}>
+             <Button variant="destructive" size="icon" className="w-16 h-16 rounded-full" onClick={handleEndCall}>
                 <PhoneOff/>
             </Button>
         </div>
