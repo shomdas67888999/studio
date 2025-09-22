@@ -167,7 +167,7 @@ export default function AppHeader({ setActivePanel }: AppHeaderProps) {
       <Button variant="ghost" size="icon" onClick={() => setActivePanel("menu")}>
         <Menu />
       </Button>
-      <h1 className="text-2xl font-bold text-primary">Vibes</h1>
+      <h1 className="text-2xl font-bold text-primary">BikWave</h1>
       <AddFriendDialog />
     </header>
   );

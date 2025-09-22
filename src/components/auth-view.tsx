@@ -36,7 +36,7 @@ export default function AuthView() {
   return (
     <div className="flex flex-col justify-center items-center h-full p-10">
       <h1 className="text-5xl font-bold text-primary mb-8" style={{ textShadow: '0 0 10px hsl(var(--primary)), 0 0 20px hsl(var(--primary))'}}>
-        Vibes
+        BikWave
       </h1>
       <form onSubmit={handleSubmit} className="w-full max-w-sm flex flex-col gap-4">
         <Input

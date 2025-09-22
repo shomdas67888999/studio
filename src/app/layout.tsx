@@ -5,7 +5,7 @@ import { AuthProvider } from '@/contexts/auth-context';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Vibes',
+  title: 'BikWave',
   description: 'A modern chat application',
 };
 
@@ -22,7 +22,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <ThemeProvider storageKey="vibes-theme" defaultTheme="dark">
+        <ThemeProvider storageKey="bikwave-theme" defaultTheme="dark">
           <AuthProvider>
             <main className="flex justify-center items-center min-h-screen overflow-hidden bg-muted/40">
               <div id="app-container" className="relative w-full h-screen md:max-w-6xl md:max-h-[900px] bg-background border-border md:shadow-2xl flex flex-col overflow-hidden md:rounded-2xl">

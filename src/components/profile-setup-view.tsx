@@ -36,7 +36,7 @@ export default function ProfileSetupView() {
       await set(userIdRef, user.uid);
       toast({
         title: "Profile created!",
-        description: "Welcome to Vibes!",
+        description: "Welcome to BikWave!",
       });
     } catch (error: any) {
       toast({
