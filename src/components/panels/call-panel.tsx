@@ -35,12 +35,22 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
             video: callType === 'video' ? { width: 1280, height: 720 } : false, 
-            audio: true
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+            }
         });
         setHasPermission(true);
 
+        stream.getAudioTracks().forEach(track => {
+          track.enabled = isMicOn;
+        });
+
         if (callType === 'video' && localVideoRef.current) {
           localVideoRef.current.srcObject = stream;
+           stream.getVideoTracks().forEach(track => {
+            track.enabled = isCameraOn;
+          });
         }
       } catch (error) {
         console.error('Error accessing media devices:', error);
@@ -54,7 +64,7 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
     };
 
     getPermissions();
-  }, [callType, toast]);
+  }, [callType, toast, isMicOn, isCameraOn]);
 
   const handleEndCall = async () => {
     if (!user) return;
@@ -109,7 +119,7 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
                         <AlertTitle>Media Access Required</AlertTitle>
                         <AlertDescription>
                             Please allow camera and microphone access to use this feature.
-                        </AlertDescription>
+                        </Description>
                     </Alert>
                 )}
             </div>
