@@ -7,45 +7,52 @@ import { useToast } from "@/hooks/use-toast";
 import { Call, UserProfile } from "@/lib/types";
 import { ArrowLeft, Mic, MicOff, PhoneOff, Video, VideoOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CallType } from "../main-app-view";
 
 type CallPanelProps = {
   peerUser: UserProfile;
   backToChat: () => void;
+  callType: CallType;
 };
 
-export default function CallPanel({ peerUser, backToChat }: CallPanelProps) {
+export default function CallPanel({ peerUser, backToChat, callType }: CallPanelProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [callDetails, setCallDetails] = useState<Call | null>(null);
 
-  const [hasCameraPermission, setHasCameraPermission] = useState(false);
+  const [hasPermission, setHasPermission] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   
   const [isMicOn, setMic] = useState(true);
-  const [isCameraOn, setCamera] = useState(true);
+  const [isCameraOn, setCamera] = useState(callType === 'video');
 
   useEffect(() => {
-    const getCameraPermission = async () => {
+    const getPermissions = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({video: true, audio: true});
-        setHasCameraPermission(true);
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: callType === 'video', 
+            audio: true
+        });
+        setHasPermission(true);
 
-        if (videoRef.current) {
+        if (callType === 'video' && videoRef.current) {
           videoRef.current.srcObject = stream;
         }
       } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
+        console.error('Error accessing media devices:', error);
+        setHasPermission(false);
         toast({
           variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
+          title: 'Media Access Denied',
+          description: 'Please enable camera and microphone permissions in your browser settings.',
         });
       }
     };
 
-    getCameraPermission();
-  }, []);
+    getPermissions();
+  }, [callType, toast]);
+  
+  const showVideo = callType === 'video' && isCameraOn;
 
   return (
     <div className="flex flex-col h-full bg-black text-white relative">
@@ -60,18 +67,20 @@ export default function CallPanel({ peerUser, backToChat }: CallPanelProps) {
       </header>
 
       <div className="flex-grow flex items-center justify-center">
-        { hasCameraPermission ? (
+        { showVideo && hasPermission ? (
             <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
         ) : (
             <div className="flex flex-col items-center gap-4">
                 <div className="text-8xl">{peerUser.emoji}</div>
                 <h2 className="text-3xl font-bold">{peerUser.name}</h2>
-                <Alert variant="destructive" className="bg-red-900/50 border-red-500/50 text-white max-w-sm">
-                    <AlertTitle>Camera Access Required</AlertTitle>
-                    <AlertDescription>
-                        Please allow camera and microphone access to use this feature.
-                    </AlertDescription>
-                </Alert>
+                { !hasPermission && (
+                    <Alert variant="destructive" className="bg-red-900/50 border-red-500/50 text-white max-w-sm">
+                        <AlertTitle>Media Access Required</AlertTitle>
+                        <AlertDescription>
+                            Please allow camera and microphone access to use this feature.
+                        </AlertDescription>
+                    </Alert>
+                )}
             </div>
         )}
       </div>
@@ -83,9 +92,11 @@ export default function CallPanel({ peerUser, backToChat }: CallPanelProps) {
             <Button variant="secondary" size="icon" className={`w-16 h-16 rounded-full ${isMicOn ? 'bg-white/20' : 'bg-white/10'}`} onClick={() => setMic(!isMicOn)}>
                 { isMicOn ? <Mic/> : <MicOff/>}
             </Button>
-            <Button variant="secondary" size="icon" className={`w-16 h-16 rounded-full ${isCameraOn ? 'bg-white/20' : 'bg-white/10'}`} onClick={() => setCamera(!isCameraOn)}>
-                { isCameraOn ? <Video/> : <VideoOff/>}
-            </Button>
+            { callType === 'video' && (
+                <Button variant="secondary" size="icon" className={`w-16 h-16 rounded-full ${isCameraOn ? 'bg-white/20' : 'bg-white/10'}`} onClick={() => setCamera(!isCameraOn)}>
+                    { isCameraOn ? <Video/> : <VideoOff/>}
+                </Button>
+            )}
              <Button variant="destructive" size="icon" className="w-16 h-16 rounded-full" onClick={backToChat}>
                 <PhoneOff/>
             </Button>

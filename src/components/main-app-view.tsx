@@ -15,10 +15,14 @@ import { UserProfile } from "@/lib/types";
 
 export type Panel = "home" | "notifications" | "calls" | "menu" | "chat" | "blocked" | "call";
 
+export type CallType = 'video' | 'voice';
+
 export default function MainAppView() {
   const [activePanel, setActivePanel] = useState<Panel>("home");
   const [chatPeer, setChatPeer] = useState<UserProfile | null>(null);
   const [callPeer, setCallPeer] = useState<UserProfile | null>(null);
+  const [callType, setCallType] = useState<CallType>('video');
+
 
   const navigateToPanel = (panel: Panel) => {
     if (panel !== 'chat') {
@@ -32,8 +36,9 @@ export default function MainAppView() {
     setActivePanel("chat");
   };
 
-  const openCall = (peer: UserProfile) => {
+  const openCall = (peer: UserProfile, type: CallType) => {
     setCallPeer(peer);
+    setCallType(type);
     setActivePanel("call");
   };
 
@@ -52,7 +57,7 @@ export default function MainAppView() {
       case "blocked":
         return <BlockedUsersPanel backToMenu={() => navigateToPanel('menu')} />;
       case "call":
-        return <CallPanel peerUser={callPeer!} backToChat={() => openChat(callPeer!)} />;
+        return <CallPanel peerUser={callPeer!} backToChat={() => openChat(callPeer!)} callType={callType} />;
       default:
         return <HomePanel openChat={openChat} />;
     }

@@ -9,11 +9,12 @@ import { getChatRoomId } from "@/lib/utils";
 import { onValue, push, ref, serverTimestamp } from "firebase/database";
 import { ArrowLeft, Phone, Send, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CallType } from "../main-app-view";
 
 type ChatPanelProps = {
   peerUser: UserProfile;
   backToHome: () => void;
-  openCall: (peer: UserProfile) => void;
+  openCall: (peer: UserProfile, type: CallType) => void;
 };
 
 export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelProps) {
@@ -73,8 +74,8 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
                 </Button>
                 <span className="text-2xl">{peerUser.emoji}</span>
                 <strong className="flex-grow font-bold text-lg">{peerUser.name}</strong>
-                <Button variant="ghost" size="icon"><Phone className="w-5 h-5"/></Button>
-                <Button variant="ghost" size="icon" onClick={() => openCall(peerUser)}><Video className="w-5 h-5"/></Button>
+                <Button variant="ghost" size="icon" onClick={() => openCall(peerUser, 'voice')}><Phone className="w-5 h-5"/></Button>
+                <Button variant="ghost" size="icon" onClick={() => openCall(peerUser, 'video')}><Video className="w-5 h-5"/></Button>
             </header>
             <div className="flex-grow p-4 overflow-y-auto">
                 <div className="flex flex-col gap-3">
