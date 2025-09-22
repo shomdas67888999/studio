@@ -90,6 +90,7 @@ const AddFriendDialog = () => {
             return;
         }
 
+        // Send request
         await set(requestRef, {
             from: user.uid,
             fromName: userProfile.name,
@@ -97,6 +98,10 @@ const AddFriendDialog = () => {
             status: 'pending',
         });
         
+        // Add to sender's sent requests
+        const sentRequestRef = ref(db, `sent_friend_requests/${user.uid}/${searchedUser.uid}`);
+        await set(sentRequestRef, true);
+
         toast({ title: 'Friend request sent!' });
         setRequestSent(true);
 

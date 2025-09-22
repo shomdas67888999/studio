@@ -6,20 +6,25 @@ import { db } from "@/lib/firebase";
 import { onValue, ref, remove, set, get } from "firebase/database";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
-import { Check, X } from "lucide-react";
+import { Check, X, UserPlus, Mail, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import StatsCard from "../stats-card";
 
 type FriendRequestWithId = FriendRequest & { uid: string };
 
 export default function NotificationsPanel() {
   const { user, userProfile } = useAuth();
   const [requests, setRequests] = useState<FriendRequestWithId[]>([]);
+  const [sentRequestsCount, setSentRequestsCount] = useState(0);
+  const [contactsCount, setContactsCount] = useState(0);
   const { toast } = useToast();
 
   useEffect(() => {
     if (!user) return;
-    const requestsRef = ref(db, `friend_requests/${user.uid}`);
-    const unsubscribe = onValue(requestsRef, (snapshot) => {
+
+    // Received requests
+    const receivedRequestsRef = ref(db, `friend_requests/${user.uid}`);
+    const unsubscribeReceived = onValue(receivedRequestsRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
         const requestsList: FriendRequestWithId[] = Object.entries(data).map(
@@ -33,7 +38,25 @@ export default function NotificationsPanel() {
         setRequests([]);
       }
     });
-    return () => unsubscribe();
+
+    // Sent requests count
+    const sentRequestsRef = ref(db, `sent_friend_requests/${user.uid}`);
+    const unsubscribeSent = onValue(sentRequestsRef, (snapshot) => {
+        setSentRequestsCount(snapshot.exists() ? Object.keys(snapshot.val()).length : 0);
+    });
+
+    // Contacts count
+    const contactsRef = ref(db, `contacts/${user.uid}`);
+    const unsubscribeContacts = onValue(contactsRef, (snapshot) => {
+        setContactsCount(snapshot.exists() ? Object.keys(snapshot.val()).length : 0);
+    });
+
+
+    return () => {
+        unsubscribeReceived();
+        unsubscribeSent();
+        unsubscribeContacts();
+    };
   }, [user]);
   
   const handleRequest = async (request: FriendRequestWithId, accept: boolean) => {
@@ -41,6 +64,7 @@ export default function NotificationsPanel() {
 
     const { uid: fromUid, fromName, fromEmoji } = request;
     const requestRef = ref(db, `friend_requests/${user.uid}/${fromUid}`);
+    const sentRequestRef = ref(db, `sent_friend_requests/${fromUid}/${user.uid}`);
     
     try {
         if (accept) {
@@ -48,6 +72,7 @@ export default function NotificationsPanel() {
             if (!senderProfileSnap.exists()) {
                 toast({ variant: 'destructive', title: 'Could not find user' });
                 await remove(requestRef);
+                await remove(sentRequestRef);
                 return;
             }
             const senderProfile = senderProfileSnap.val();
@@ -64,6 +89,7 @@ export default function NotificationsPanel() {
         
         // Remove the request
         await remove(requestRef);
+        await remove(sentRequestRef);
 
     } catch (error: any) {
         toast({ variant: 'destructive', title: "Error handling request", description: error.message });
@@ -72,10 +98,17 @@ export default function NotificationsPanel() {
 
 
   return (
-    <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Notifications</h2>
+    <div className="p-4 flex flex-col gap-4">
+      <h2 className="text-xl font-bold">Notifications</h2>
+
+      <div className="grid grid-cols-3 gap-2">
+        <StatsCard icon={Mail} label="Received" value={requests.length} />
+        <StatsCard icon={UserPlus} label="Sent" value={sentRequestsCount} />
+        <StatsCard icon={Users} label="Friends" value={contactsCount} />
+      </div>
+
       {requests.length === 0 ? (
-        <div className="text-center text-muted-foreground mt-8">
+        <div className="text-center text-muted-foreground pt-8">
           <p>No new notifications.</p>
         </div>
       ) : (
