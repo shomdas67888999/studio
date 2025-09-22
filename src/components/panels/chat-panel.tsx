@@ -6,10 +6,17 @@ import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/firebase";
 import { Message, UserProfile } from "@/lib/types";
 import { getChatRoomId } from "@/lib/utils";
-import { onValue, push, ref, serverTimestamp } from "firebase/database";
-import { ArrowLeft, Phone, Send, Video } from "lucide-react";
+import { onValue, push, ref, serverTimestamp, set, remove } from "firebase/database";
+import { ArrowLeft, Phone, Send, Video, MoreVertical, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CallType } from "../main-app-view";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
 
 type ChatPanelProps = {
   peerUser: UserProfile;
@@ -22,6 +29,7 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const { toast } = useToast();
 
     useEffect(() => {
         if (!user || !peerUser) return;
@@ -41,6 +49,23 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    const handleBlockUser = async () => {
+        if (!user || !peerUser) return;
+        try {
+            const blockedRef = ref(db, `blocked_users/${user.uid}/${peerUser.uid}`);
+            await set(blockedRef, true);
+            // Also remove from contacts
+            const contactRef1 = ref(db, `contacts/${user.uid}/${peerUser.uid}`);
+            await remove(contactRef1);
+            const contactRef2 = ref(db, `contacts/${peerUser.uid}/${user.uid}`);
+            await remove(contactRef2);
+            toast({ title: `${peerUser.name} has been blocked.` });
+            backToHome();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: "Error blocking user", description: error.message });
+        }
+    }
 
     if (!peerUser) {
         return (
@@ -76,6 +101,17 @@ export default function ChatPanel({ peerUser, backToHome, openCall }: ChatPanelP
                 <strong className="flex-grow font-bold text-lg">{peerUser.name}</strong>
                 <Button variant="ghost" size="icon" onClick={() => openCall(peerUser, 'voice')}><Phone className="w-5 h-5"/></Button>
                 <Button variant="ghost" size="icon" onClick={() => openCall(peerUser, 'video')}><Video className="w-5 h-5"/></Button>
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon"><MoreVertical className="w-5 h-5"/></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuItem onClick={handleBlockUser} className="text-destructive">
+                            <ShieldAlert className="mr-2 h-4 w-4" />
+                            <span>Block User</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </header>
             <div className="flex-grow p-4 overflow-y-auto">
                 <div className="flex flex-col gap-3">
