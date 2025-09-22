@@ -79,10 +79,10 @@ export default function NotificationsPanel() {
             
             // Add to each other's contacts
             const userContactRef = ref(db, `contacts/${user.uid}/${fromUid}`);
-            await set(userContactRef, { uid: senderProfile.uid, name: senderProfile.name, emoji: senderProfile.emoji });
+            await set(userContactRef, true);
 
             const senderContactRef = ref(db, `contacts/${fromUid}/${user.uid}`);
-            await set(senderContactRef, { uid: user.uid, name: userProfile.name, emoji: userProfile.emoji });
+            await set(senderContactRef, true);
             
             toast({ title: `You and ${senderProfile.name} are now friends!`});
         }
