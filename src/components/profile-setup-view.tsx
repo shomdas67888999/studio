@@ -50,28 +50,7 @@ export default function ProfileSetupView() {
   return (
     <div className="flex flex-col justify-center items-center h-full p-10">
       <h2 className="text-3xl font-bold mb-6 text-center">Set Up Your Profile</h2>
-      <form onSubmit={handleSubmit} className="w-full max-w-sm flex flex-col gap-4">
-        <Input
-          type="text"
-          placeholder="Your Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          className="rounded-full border-2 border-accent bg-transparent text-foreground placeholder:text-muted-foreground focus:ring-accent focus:shadow-accent h-12 text-center text-base"
-        />
-        <Input
-          type="text"
-          placeholder="Your Emoji (e.g., 😊)"
-          value={emoji}
-          onChange={(e) => setEmoji(e.target.value)}
-          maxLength={2}
-          required
-          className="rounded-full border-2 border-accent bg-transparent text-foreground placeholder:text-muted-foreground focus:ring-accent focus:shadow-accent h-12 text-center text-base"
-        />
-        <Button type="submit" className="rounded-full font-bold h-12 text-lg hover:shadow-pink transition-shadow mt-4">
-          Save Profile
-        </Button>
-      </form>
+      <p className="text-muted-foreground mb-4 text-center">This should not be seen. If you see this, something is wrong.</p>
     </div>
   );
 }
