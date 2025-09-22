@@ -34,7 +34,7 @@ export default function CallPanel({ peerUser, backToChat, callType }: CallPanelP
     const getPermissions = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-            video: callType === 'video', 
+            video: callType === 'video' ? { width: 1280, height: 720 } : false, 
             audio: true
         });
         setHasPermission(true);
